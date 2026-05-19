@@ -11,6 +11,7 @@ def main():
     pygame.init()
     game_clock = pygame.time.Clock()
     dt = 0
+    hit_time = None
 
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
@@ -31,6 +32,10 @@ def main():
     asteroid_field = AsteroidField()
 
     while True:
+        if player.is_invincible():
+            if game_clock.get_time() - hit_time >= 120:
+                player.toggle_invincibility()
+                hit_time = None
         log_state()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -39,14 +44,22 @@ def main():
         updatable.update(dt)
 
         for asteroid in asteroids:
-            if asteroid.collides_with(player):
+            if asteroid.collides_with(player) and not(player.is_invincible()):
                 log_event("player_hit")
-                print("Game over!")
-                sys.exit()
+                player.damage()
+                player.toggle_invincibility()
+                hit_time = game_clock.get_time()
+
+                print(f"Lives: {player.get_lives()}")
+                if player.get_lives() == 0:
+                    print("Game over!")
+                    sys.exit()
             for shot in shots:
                 if asteroid.collides_with(shot):
                     log_event("asteroid_shot")
                     asteroid.split()
+                    player.add_score(asteroid.get_score())
+                    print(f"Score: {player.get_score()}")
                     shot.kill()
 
 
@@ -57,6 +70,7 @@ def main():
 
         pygame.display.flip()
         dt = game_clock.tick(60)/1000
+
 
 
 

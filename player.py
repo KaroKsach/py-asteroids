@@ -10,6 +10,9 @@ class Player(CircleShape):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
         self.shot_cooldown_timer = 0
+        self.score = 0
+        self.lives = 3
+        self.invincible = False
     # in the Player class
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -33,7 +36,7 @@ class Player(CircleShape):
         if keys[pygame.K_w]:
             self.move(dt)
         if keys[pygame.K_s]:
-            self.move(-dt)
+            self.move(-dt/2)
         if keys[pygame.K_SPACE]:
             self.shoot()
     def move(self, dt):
@@ -49,3 +52,15 @@ class Player(CircleShape):
         shot.velocity = pygame.Vector2(0, 1)
         shot.velocity = shot.velocity.rotate(self.rotation)
         shot.velocity *= PLAYER_SHOOT_SPEED
+    def add_score(self, score):
+        self.score += score
+    def get_score(self):
+        return self.score
+    def damage(self):
+        self.lives -= 1
+    def get_lives(self):
+        return self.lives
+    def is_invincible(self):
+        return self.invincible
+    def toggle_invincibility(self):
+        self.invincible = not self.invincible
